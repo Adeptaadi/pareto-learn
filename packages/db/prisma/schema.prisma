@@ -1,0 +1,80 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id          String       @id @default(cuid())
+  name        String
+  email       String       @unique
+  password    String
+  role        Role         @default(USER)
+  banned      Boolean      @default(false)
+  createdAt   DateTime     @default(now())
+  topics      Topic[]
+  suggestions Suggestion[]
+}
+
+model Topic {
+  id          String        @id @default(cuid())
+  slug        String        @unique
+  title       String
+  description String
+  category    Category      @default(SKILLS)
+  authorId    String?
+  author      User?         @relation(fields: [authorId], references: [id])
+  createdAt   DateTime      @default(now())
+  graph       ConceptGraph?
+}
+
+model ConceptGraph {
+  id          String       @id @default(cuid())
+  topicId     String       @unique
+  topic       Topic        @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  rootNode    Json
+  isAIDraft   Boolean      @default(true)
+  generatedAt DateTime     @default(now())
+  suggestions Suggestion[]
+}
+
+model Suggestion {
+  id        String           @id @default(cuid())
+  graphId   String
+  graph     ConceptGraph     @relation(fields: [graphId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User             @relation(fields: [userId], references: [id])
+  nodeId    String
+  type      SuggestionType   @default(ADD_NODE)
+  body      String
+  status    SuggestionStatus @default(PENDING)
+  createdAt DateTime         @default(now())
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum Category {
+  SKILLS
+  PRODUCTIVITY
+  SCIENCE
+  PROGRAMMING
+  USER_SUBMITTED
+}
+
+enum SuggestionType {
+  ADD_NODE
+  EDIT_NODE
+  REMOVE_NODE
+}
+
+enum SuggestionStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}

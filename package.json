@@ -1,0 +1,24 @@
+{
+  "name": "pareto-learn",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "db:generate": "pnpm --filter @pareto/db generate",
+    "db:push": "pnpm --filter @pareto/db push",
+    "db:seed": "pnpm --filter @pareto/db seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.3"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "@prisma/client",
+      "@prisma/engines",
+      "esbuild",
+      "prisma"
+    ]
+  },
+  "packageManager": "pnpm@12.23.0"
+}
